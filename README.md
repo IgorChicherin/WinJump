@@ -136,3 +136,8 @@ Below is an example configuration file that changes the shortcut to `alt+N` to j
 # Uninstall
 1. Press Win+R and type `shell:startup`
 2. Delete `WinJump.exe`
+
+# Build
+
+1. dotnet build WinJump.sln -c Release
+2. dotnet run --project WinJump\WinJump.csproj -c Release
