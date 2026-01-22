@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
@@ -9,6 +10,8 @@ using WinJump.Core;
 namespace WinJump.UI;
 
 public class TrayModel {
+
+    private bool _startWithWindows;
     public ICommand OnOpenConfig => new DelegateCommand {
         CanExecuteFunc = () => true,
         CommandAction = () => {
@@ -49,6 +52,25 @@ public class TrayModel {
                 FileName = "https://github.com/widavies/WinJump",
                 UseShellExecute = true
             });
+        }
+    };
+
+    public ICommand OnOpenLocation => new DelegateCommand
+    {
+        CanExecuteFunc = () => true,
+        CommandAction = () => {
+            Config.EnsureCreated();
+
+            if (!File.Exists(Config.LOCATION))
+                return;
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"/select,\"{Config.LOCATION}\"",
+                UseShellExecute = true
+            });
+
         }
     };
 

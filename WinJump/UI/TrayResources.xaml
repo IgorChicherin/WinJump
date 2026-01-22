@@ -11,6 +11,11 @@
                 <MenuItem Header="{Binding WinVersion}" IsEnabled="False" />
                 <MenuItem Header="Open config file" Command="{Binding OnOpenConfig}" />
                 <MenuItem Header="Reload config file" Command="{Binding .ReloadConfig}"></MenuItem>
+                <MenuItem Header="Open config location" Command="{Binding OnOpenLocation}"></MenuItem>
+                <MenuItem Header="Start with Windows"
+                          IsCheckable="True"
+                          IsChecked="{Binding StartWithWindows}"
+                          Command="{Binding ToggleStartWithWindowsCommand}" />
                 <MenuItem Header="View documentation" Command="{Binding ViewDocumentation}" />
                 <MenuItem Header="Exit" Command="{Binding Exit }"/>
             </ContextMenu>

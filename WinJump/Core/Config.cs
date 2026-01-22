@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using Newtonsoft.Json;
 
 namespace WinJump.Core;
 
@@ -30,7 +31,10 @@ internal sealed class Config {
 
     [JsonProperty("change-desktops-with-scroll")]
     public required bool ChangeDesktopsWithScroll { get; set; }
-    
+
+    [JsonProperty("scroll-invert-direction")]
+    public required bool ScrollInvertDirection { get; set; }
+
     [JsonProperty("sticky-desktops")]
     public int StickyDesktops { get; set; }
 
@@ -95,11 +99,35 @@ internal sealed class Config {
     }
 
     public static void EnsureCreated() {
-        if(File.Exists(LOCATION)) return;
+        var defaults = JObject.FromObject(Default());
 
-        var config = Default();
-        string content = JsonConvert.SerializeObject(config, Formatting.Indented);
-        File.WriteAllText(LOCATION, content);
+        // Create a file if it's not there
+        if (!File.Exists(LOCATION))
+        {
+            File.WriteAllText(LOCATION, defaults.ToString(Formatting.Indented));
+            return;
+        }
+
+        //Update a file with new options
+        var existing = JObject.Parse(File.ReadAllText(LOCATION));
+        bool changed = false;
+
+        foreach (var prop in defaults.Properties())
+        {
+            if (existing[prop.Name] == null)
+            {
+                existing[prop.Name] = prop.Value;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            File.WriteAllText(
+                LOCATION,
+                existing.ToString(Formatting.Indented)
+            );
+        }
     }
 
     /// <summary>
@@ -133,6 +161,7 @@ internal sealed class Config {
             ToggleGroups = [],
             JumpCurrentGoesToLast = true,
             ChangeDesktopsWithScroll = false,
+            ScrollInvertDirection = false,
             StickyDesktops = 0
         };
     }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -131,11 +132,12 @@ public class WinJumpManager : IDisposable {
             int? current = _thread?.GetCurrentDesktop();
 
             if(current != null) {
-                if(args.up) {
-                    _thread?.JumpToNoHack((uint) (current.Value + 1));
-                } else {
-                    _thread?.JumpToNoHack((uint) (current.Value - 1));
-                }
+                int delta = args.up ? 1 : -1;
+
+                if (config.ScrollInvertDirection)
+                    delta = -delta;
+
+                _thread?.JumpToNoHack((uint)(current.Value + delta));
             }
         };
 
